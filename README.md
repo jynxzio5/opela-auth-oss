@@ -1,21 +1,107 @@
 # OpelaAuth
 
 Software licensing on Cloudflare Workers: license keys, device binding, resellers and a web panel.
-Use our [hosted version](#hosted-version) or [deploy your own](#deploy). Clients talk to it over an encrypted, host-pinned WebSocket protocol (ONP).
+Clients talk to it over an encrypted, host-pinned WebSocket protocol (ONP).
 
-## Hosted version
+**[Start with our hosted version](https://auth.opela.lol)** · **[Docs](https://auth-docs.opela.lol)** · [Self-host](#self-hosting)
 
-Don't want to run your own server? Use ours:
+## Use our hosted version
 
-1. Create an account at **[auth.opela.lol](https://auth.opela.lol)**.
-2. Create a product and copy its `ownerId` and `appId`.
-3. Download the [C++ SDK for the hosted version](https://auth.opela.lol/downloads/OpelaAuth-CPP-SDK.zip) and follow the [docs](https://auth-docs.opela.lol).
+No server, no Cloudflare account, no setup. Sign up and connect your app.
 
-Use that download, not the `sdk/` folder in this repository. Each server has its own signing key, and
-the hosted SDK is already set up for ours.
+| | |
+|---|---|
+| **Panel** | **https://auth.opela.lol** |
+| **Docs** | **https://auth-docs.opela.lol** |
+| **C++ SDK** | https://auth.opela.lol/downloads/OpelaAuth-CPP-SDK.zip |
+| **Gateway** | `wss://auth.opela.lol/ws` |
 
-The hosted version is run by the OpelaAuth team, and your products, keys and users are stored on our
-Cloudflare account. If you want full control of your data and keys, self-host it as described below.
+### 1. Create your account
+
+Open **[auth.opela.lol](https://auth.opela.lol)**, choose **Register**, pick a username and password, and
+click **Create Developer Account**.
+
+### 2. Add your product
+
+Click **Add Product** and fill in the name and version. Then open the product with **Manage** and go to
+the **SDK Integration** tab. Copy your **Owner ID** and **Product ID**.
+
+### 3. Generate a license key
+
+Go to **Generate Keys**, choose your product and how long the key lasts, and click
+**Generate License Keys**. This is the key you give to your customer.
+
+### 4. Connect your app
+
+Download the [C++ SDK](https://auth.opela.lol/downloads/OpelaAuth-CPP-SDK.zip), unzip it, and save this as
+`main.cpp` in the same folder:
+
+```cpp
+#include <chrono>
+#include <iostream>
+#include <string>
+#include <thread>
+#include "opela/onp.hpp"
+
+int main() {
+    Opela::Config config;
+    config.host = L"auth.opela.lol";
+    config.ownerId = "YOUR_OWNER_ID";
+    config.appId = "YOUR_PRODUCT_ID";
+    config.version = "1.0.0";
+
+    Opela::Client client(config);
+    std::string error;
+    if (!client.Connect(error)) {
+        std::cerr << "Could not connect: " << error << "\n";
+        return 1;
+    }
+
+    std::string key;
+    std::cout << "License key: ";
+    std::getline(std::cin, key);
+
+    auto auth = client.AuthenticateKey(key);
+    if (!auth.success) {
+        std::cerr << "Access denied: " << auth.errorMessage << "\n";
+        return 1;
+    }
+    std::cout << "Welcome! Expires: " << auth.expiresAt << "\n";
+
+    // Your app runs here. Keep the session alive while it does.
+    while (client.Heartbeat(error)) {
+        std::this_thread::sleep_for(std::chrono::seconds(20));
+    }
+    std::cerr << "Session ended: " << error << "\n";
+    return 1;
+}
+```
+
+Build it from an *x64 Native Tools Command Prompt for VS*:
+
+```bat
+cl /EHsc /std:c++17 /MD /I include main.cpp /link lib\opela_auth.lib winhttp.lib bcrypt.lib advapi32.lib ole32.lib user32.lib
+```
+
+Run `main.exe` and enter your key. It locks to that PC the first time it's used. You can reset, extend
+or revoke it from the panel at any time.
+
+### 5. Go further
+
+- [Multiple devices per key](https://auth-docs.opela.lol/#multidevice)
+- [Resellers](https://auth-docs.opela.lol/#resellers)
+- [Discord webhooks](https://auth-docs.opela.lol/#webhooks)
+- [Pause and compensate subscriptions](https://auth-docs.opela.lol/#freeze-compensate)
+- [Manage everything from an AI assistant](https://auth-docs.opela.lol/#mcp)
+
+Your products, keys and users are stored on our servers. If you'd rather keep them on your own,
+self-host it as described below.
+
+---
+
+# Self-hosting
+
+The rest of this page is for running your own copy.
 
 ## What's included
 

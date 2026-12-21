@@ -1,0 +1,67 @@
+# OpelaAuth
+
+> License authentication platform. Clients authenticate over ONP-encrypted WebSockets only.
+
+## Critical rules for agents
+- Endpoint: wss://auth.example.com/ws
+- Docs: https://docs.example.com/
+- Spec JSON: https://docs.example.com/spec.json
+- Panel (sellers): https://auth.example.com/
+- Do NOT use REST for end-user license login. /api/products is closed (404).
+- Never embed ONP private key, admin password, or admin token in clients.
+
+## Integration sequence
+1. Connect WebSocket to wss://auth.example.com/ws with header `X-Opela-Client: opela-loader` (or `opela-client`)
+2. Complete ONP handshake; verify Ed25519 host signature against pinned hostPublicKeyHex
+3. RPC Init { ownerId, appId, version }
+4. RPC License or AuthenticateKey { key, hwid, deviceId, ownerId, appId, version }
+5. Store sessionToken from success payload
+6. RPC Heartbeat every ~20s { sessionToken, hwid, deviceId }
+7. If heartbeat fails / session expires (180s TTL): disconnect privileges, reconnect, License again
+
+## Default host public key (hex)
+0000000000000000000000000000000000000000000000000000000000000000
+
+## Seller credentials given to integrators
+- ownerId (assigned when product is created)
+- appId (product id)
+- license keys
+- hostPublicKeyHex
+
+## Security guarantees & anti-tamper rules
+- ownerId + appId must match the key's product
+- hwid + deviceId required; locks to allowed maxDevices (1 to 50)
+- server-side HWID & IP blacklist drops denied connections instantly
+- global maintenance freeze pauses active countdown timers
+- rate limiting enforces 30 requests/minute per client IP + 15m lockout on 5 consecutive failures
+- one live session per key unless multi-device quota permits
+- revoked / suspended / expired / paused app denied
+- ONP AEAD + anti-replay + host pin
+- CRITICAL AGENT WARNING: Never build a naive boolean check (`if (!auth.success) return;`). Conditional jumps can be inverted or skipped in disassembled machine code. Always bind application execution to server-delivered data (decrypting required offsets/keys from `auth.raw` or `client.AuthorizeProduct()`), couple loops to rolling heartbeats, and use the built-in `Opela::Shield` (`include/opela/shield.hpp`) for .text checksumming, hardware breakpoint detection, PEB inspection, and thread shielding. Never embed raw executables in client memory.
+
+## Official client SDKs
+- C++ (Native ONP client with Anti-Tamper Shield, zero external dependencies, X25519, ChaCha20-Poly1305, Ed25519, HWID)
+  - Download Package: https://auth.example.com/downloads/OpelaAuth-CPP-SDK.zip
+  - Option A (Recommended): Direct source drop-in (include/ & src/) into Visual Studio (/std:c++17 or /std:c++20, /MT or /MD)
+  - Option B: Static library linking (include/ & lib/opela_auth.lib)
+  - Required system libs: winhttp.lib, advapi32.lib, ole32.lib, user32.lib
+- Other languages: no official client yet. Call the C ABI (`include/onp/onp.h`); plain JSON over WebSocket is rejected
+
+## Error handling
+On DEVICE_MISMATCH, MAX_DEVICES_EXCEEDED, blacklisted, frozen, RATE_LIMITED, revoked, suspended, expired, paused, or Session expired: stop privileged features and show a clear message. Do not invent sessions.
+
+## Developer API & Model Context Protocol (MCP) Server
+- Host: https://auth.example.com
+- Auth Header: `Authorization: Bearer opela_live_<token>` or `X-API-Key: opela_live_<token>`
+- Generate API Keys in console: AI & Automation -> API Keys & MCP
+- MCP Server Runner: `npx -y opela-auth-mcp`
+- MCP Tools available:
+  - `opela_whoami`: Check auth status, role, and ownerId
+  - `opela_list_products`: Get all products and version metadata
+  - `opela_create_product`: Register a new product
+  - `opela_list_keys`: Inspect generated license keys
+  - `opela_generate_keys`: Mint batch license keys
+  - `opela_ban_device`: Apply HWID or IP bans
+  - `opela_freeze_subscriptions`: Pause / resume expiration timers
+  - `opela_get_sdk_code`: Retrieve client integration code
+  - `opela_get_sdk_info`: Get pre-built C++ SDK download links and compiler flags

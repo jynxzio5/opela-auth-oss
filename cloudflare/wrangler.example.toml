@@ -1,0 +1,57 @@
+# Copied to wrangler.toml by `npm run setup`. Replace the *_ID values with your own.
+name = "opela-auth"
+main = "src/worker.ts"
+compatibility_date = "2026-10-15"
+workers_dev = true
+
+# Production custom domain (DNS + cert managed by Cloudflare).
+[[routes]]
+pattern = "auth.example.com"
+custom_domain = true
+
+# OpelaAuth panel UI + APIs.
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+run_worker_first = true
+
+[[kv_namespaces]]
+binding = "CATALOG_KV"
+id = "CATALOG_KV_ID"
+
+[[kv_namespaces]]
+binding = "USERS_KV"
+id = "USERS_KV_ID"
+
+[[kv_namespaces]]
+binding = "SESSIONS_KV"
+id = "SESSIONS_KV_ID"
+
+[[kv_namespaces]]
+binding = "MANIFESTS_KV"
+id = "MANIFESTS_KV_ID"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "opela-auth-db"
+database_id = "D1_DATABASE_ID"
+migrations_dir = "migrations"
+
+[vars]
+ADMIN_USERNAME = "admin"
+
+# Secrets (wrangler secret put …):
+#   ADMIN_PASSWORD
+#   ADMIN_TOKEN
+#   ONP_HOST_PRIVATE_KEY          (required — no source fallback)
+
+[triggers]
+crons = ["0 */6 * * *"]
+
+[observability]
+enabled = true
+
+[observability.traces]
+enabled = true

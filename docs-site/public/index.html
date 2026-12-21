@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>OpelaAuth Documentation</title>
+  <meta name="description" content="Integrate OpelaAuth license authentication over ONP WebSockets. Guides for humans and AI agents." />
+  <meta name="theme-color" content="#000000" />
+  <link rel="canonical" href="https://docs.example.com/" />
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="LLMs" />
+  <link rel="alternate" type="application/json" href="/spec.json" title="Machine-readable spec" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#overview">
+      <svg class="brand-logo" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" fill="#fff"/><path d="M8 12.5c0-2.2 1.6-4 3.8-4s3.8 1.8 3.8 4-1.6 4-3.8 4c-.7 0-1.4-.2-2-.5" stroke="#000" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <span class="brand-text">OpelaAuth</span>
+      <span class="sep">/</span>
+      <span class="docs">Docs</span>
+    </a>
+    <nav class="top-links" aria-label="Primary">
+      <a href="#quickstart">Getting Started</a>
+      <a href="#rpc">API</a>
+      <a href="#security">Security</a>
+      <a href="#ai">AI</a>
+    </nav>
+    <div class="top-spacer"></div>
+    <a class="top-ghost" href="/llms.txt">llms.txt</a>
+    <a class="btn primary" href="https://auth.example.com" target="_blank" rel="noreferrer">Open panel</a>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <button class="sidebar-search" id="open-search" type="button" aria-label="Search docs">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <span>Search Docs</span>
+        <kbd>⌘K</kbd>
+      </button>
+      <nav class="nav">
+        <div class="nav-group">
+          <div class="nav-label">Start</div>
+          <a href="#overview">Overview</a>
+          <a href="#quickstart">Getting started</a>
+          <a href="#credentials">Credentials</a>
+          <a href="#sdk">Native SDKs</a>
+        </div>
+        <div class="nav-group">
+          <div class="nav-label">Protocol</div>
+          <a href="#websocket">WebSocket</a>
+          <a href="#onp">ONP handshake</a>
+          <a href="#rpc">RPC methods</a>
+          <a href="#heartbeat">Heartbeat</a>
+          <a href="#multidevice">Multi-device licensing</a>
+        </div>
+        <div class="nav-group">
+          <div class="nav-label">Operations</div>
+          <a href="#webhooks">Webhooks &amp; Events</a>
+          <a href="#blacklists">Blacklist &amp; Bans</a>
+          <a href="#resellers">Resellers &amp; Quotas</a>
+          <a href="#freeze-compensate">Time Freeze &amp; Bonus</a>
+          <a href="#ratelimiting">Rate limiting &amp; Abuse</a>
+        </div>
+        <div class="nav-group">
+          <div class="nav-label">Reference</div>
+          <a href="#config">Config schema</a>
+          <a href="#errors">Errors</a>
+          <a href="#security">Security</a>
+          <a href="#antitamper">Anti-Tamper &amp; Shield</a>
+          <a href="#mcp">Model Context Protocol (MCP)</a>
+          <a href="#ai">For AI agents</a>
+        </div>
+      </nav>
+    </aside>
+
+    <main class="main">
+      <div class="main-inner">
+        <div class="mobile-nav">
+          <button class="sidebar-search mobile-search" id="open-search-mobile" type="button" aria-label="Search docs">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+            <span>Search Docs</span>
+            <kbd>⌘K</kbd>
+          </button>
+          <select id="jump">
+            <option value="#overview">Overview</option>
+            <option value="#quickstart">Getting started</option>
+            <option value="#credentials">Credentials</option>
+            <option value="#sdk">Native SDKs</option>
+            <option value="#websocket">WebSocket</option>
+            <option value="#onp">ONP handshake</option>
+            <option value="#rpc">RPC methods</option>
+            <option value="#heartbeat">Heartbeat</option>
+            <option value="#multidevice">Multi-device licensing</option>
+            <option value="#webhooks">Webhooks &amp; Events</option>
+            <option value="#blacklists">Blacklist &amp; Bans</option>
+            <option value="#resellers">Resellers &amp; Quotas</option>
+            <option value="#freeze-compensate">Time Freeze &amp; Bonus</option>
+            <option value="#ratelimiting">Rate limiting &amp; Abuse</option>
+            <option value="#config">Config schema</option>
+            <option value="#errors">Errors</option>
+            <option value="#security">Security</option>
+            <option value="#antitamper">Anti-Tamper &amp; Shield</option>
+            <option value="#mcp">Model Context Protocol (MCP)</option>
+            <option value="#ai">For AI agents</option>
+          </select>
+        </div>
+
+        <section class="hero" id="overview">
+          <div class="hero-copy">
+            <h1>Authenticate apps with OpelaAuth</h1>
+            <p class="lede">License auth over encrypted ONP WebSockets. Three RPCs — Init, License, Heartbeat — ready for production clients and coding agents.</p>
+            <div class="hero-actions">
+              <a class="btn primary lg" href="#quickstart">Get started</a>
+              <a class="btn lg" href="/llms.txt">Set up your agent</a>
+              <a class="btn lg" href="/spec.json">Open spec.json</a>
+            </div>
+          </div>
+          <div class="terminal" aria-label="Example commands">
+            <div class="terminal-tabs" role="tablist">
+              <button type="button" class="active" data-tab="connect">Connect</button>
+              <button type="button" data-tab="init">Init</button>
+              <button type="button" data-tab="license">License</button>
+            </div>
+            <div class="terminal-chrome">
+              <span class="prompt-icon">&gt;_</span> terminal
+            </div>
+            <div class="terminal-body" id="terminal-body">
+              <div class="muted"># WebSocket</div>
+              <div><span class="c">$</span> <span class="g">wss://auth.example.com/ws</span></div>
+              <div class="muted"># Pin host public key, then ONP handshake</div>
+              <div><span class="c">$</span> <span class="g">verify ed25519 host signature</span></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="feature-grid" aria-label="Highlights">
+          <a class="feature" href="#onp">
+            <svg class="feature-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            <h3>Encrypted transport</h3>
+            <p>WSS plus ONP AEAD with a pinned Ed25519 host key and anti-replay window.</p>
+          </a>
+          <a class="feature" href="#rpc">
+            <svg class="feature-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+            <h3>Three RPCs</h3>
+            <p>Init, License, and Heartbeat — enough to auth, bind a device, and keep a session alive.</p>
+          </a>
+          <a class="feature" href="#ai">
+            <svg class="feature-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><path d="M8 12h8M12 8v8"/></svg>
+            <h3>Built for agents</h3>
+            <p>llms.txt and spec.json so coding agents can integrate without scraping HTML.</p>
+          </a>
+          <a class="feature" href="#security">
+            <svg class="feature-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 3l8 4v5c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V7l8-4z"/></svg>
+            <h3>Device binding</h3>
+            <p>First License locks HWID. One live session per key. Scope checked server-side.</p>
+          </a>
+        </section>
+
+        <section class="section" id="quickstart" data-search="quickstart getting started integrate">
+          <h2>Getting started</h2>
+          <p class="sub">Create a product in the panel, copy credentials into your client, then speak ONP over WebSocket only.</p>
+          <ol class="steps">
+            <li><span class="n">1</span><div><strong>Create an app</strong> in the <a href="https://auth.example.com" target="_blank" rel="noreferrer">OpelaAuth panel</a>. Copy <code>ownerId</code> and product <code>appId</code>.</div></li>
+            <li><span class="n">2</span><div><strong>Generate license keys</strong> for that product. Keep them private.</div></li>
+            <li><span class="n">3</span><div><strong>Embed config</strong>: <code>wsUrl</code>, <code>ownerId</code>, <code>appId</code>, <code>version</code>, <code>hostPublicKeyHex</code>.</div></li>
+            <li><span class="n">4</span><div><strong>Connect</strong> to <code>wss://auth.example.com/ws</code> and complete the ONP handshake.</div></li>
+            <li><span class="n">5</span><div><strong>Call Init</strong>, then <strong>License</strong> with key + device identity.</div></li>
+            <li><span class="n">6</span><div><strong>Heartbeat</strong> every ~20s. Miss 180s and the session dies — license again.</div></li>
+          </ol>
+          <div class="note">
+            End-user apps must use <strong>ONP over WebSocket</strong>. There is no public REST license endpoint. <code>/api/products</code> returns 404.
+          </div>
+        </section>
+
+        <section class="section" id="credentials" data-search="ownerId appId key public key panel credentials">
+          <h2>Credentials</h2>
+          <p class="sub">What sellers give integrators. Never ship panel source or the ONP private key.</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Value</th><th>Source</th><th>In client?</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><code>wsUrl</code></td><td><code>wss://auth.example.com/ws</code></td><td>Yes</td></tr>
+                <tr><td><code>ownerId</code></td><td>Assigned when a product is created</td><td>Yes</td></tr>
+                <tr><td><code>appId</code></td><td>Product id in the panel</td><td>Yes</td></tr>
+                <tr><td><code>version</code></td><td>Your build string</td><td>Yes</td></tr>
+                <tr><td><code>hostPublicKeyHex</code></td><td>Pinned OpelaAuth host key</td><td>Yes (pin)</td></tr>
+                <tr><td>License keys</td><td>Panel → Keys</td><td>Per user</td></tr>
+                <tr><td>ONP private key</td><td>Worker secret</td><td><strong>Never</strong></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="pre" data-copy>
+            <div class="pre-head"><span>Default host public key</span><button class="copy" type="button">Copy</button></div>
+            <pre>0000000000000000000000000000000000000000000000000000000000000000</pre>
+          </div>
+          <div class="note warn">If OpelaAuth rotates <code>ONP_HOST_PRIVATE_KEY</code>, update the pinned public key in every client build.</div>
+        </section>
+
+        <section class="section" id="sdk" data-search="sdk cpp csharp python rust native client code snippets">
+          <h2>Native Multi-Language SDKs</h2>
+          <p class="sub">Production-ready client implementations for C++, C# (.NET/Unity), Python, and Rust. Pre-configured with pinned host validation, device binding, and automated heartbeat loops.</p>
+
+          <div style="background: rgba(255, 255, 255, 0.02); border: 1px solid var(--border); border-radius: 12px; padding: 16px 20px; margin: 16px 0 24px 0; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;">
+            <div>
+              <div style="font-weight: 700; font-size: 14px; color: #ffffff; display: flex; align-items: center; gap: 8px;">
+                <span>Download Official C++ ONP SDK Package (.zip)</span>
+                <span style="background: rgba(255, 255, 255, 0.08); color: #e4e4e7; border: 1px solid rgba(255, 255, 255, 0.15); font-size: 10px; font-weight: 600; padding: 2px 8px; border-radius: 9999px;">Production Ready</span>
+              </div>
+              <div style="font-size: 12.5px; color: var(--muted); margin-top: 4px; line-height: 1.4;">
+                Complete distribution package with clean headers, standalone cryptographic source files (X25519, ChaCha20-Poly1305, Ed25519), prebuilt x64 static library, and working Visual Studio example.
+              </div>
+            </div>
+            <a href="https://auth.example.com/downloads/OpelaAuth-CPP-SDK.zip" download="OpelaAuth-CPP-SDK.zip" class="btn" style="background: #ffffff; color: #000000; border: none; display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; font-weight: 600; border-radius: 8px; text-decoration: none; font-size: 13px;">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Download SDK (.ZIP)
+            </a>
+          </div>
+
+          <h3>What's Inside the SDK Package</h3>
+          <p class="sub" style="margin-bottom:12px">Every file in the downloadable <code>OpelaAuth-CPP-SDK.zip</code> is self-contained with zero third-party dependencies.</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Directory / File</th><th>Type</th><th>Purpose</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><code>include/opela/onp.hpp</code></td><td>Header</td><td>Primary C++ API (<code>Opela::Client</code>, <code>AuthResult</code>, <code>Config</code>)</td></tr>
+                <tr><td><code>include/opela/json.hpp</code></td><td>Header</td><td>Embedded single-header nlohmann JSON library</td></tr>
+                <tr><td><code>src/opela_client.cpp</code></td><td>Source</td><td>WinHttp WebSocket client, automatic header injection, JSON-RPC</td></tr>
+                <tr><td><code>src/opela_session.cpp/.hpp</code></td><td>Source</td><td>ChaCha20-Poly1305 AEAD, rolling sequence anti-replay, dynamic opcodes</td></tr>
+                <tr><td><code>src/opela_device.cpp/.hpp</code></td><td>Source</td><td>Hardware identity (HWID) detection & multi-device binding</td></tr>
+                <tr><td><code>src/monocypher.c/.h</code></td><td>Source</td><td>Pure C X25519 key agreement, ChaCha20, and Poly1305 MAC</td></tr>
+                <tr><td><code>src/monocypher-ed25519.c</code></td><td>Source</td><td>Server Ed25519 host key signature verification</td></tr>
+                <tr><td><code>src/sha256.c/.h</code></td><td>Source</td><td>Pure C SHA-256, HMAC-SHA256, and HKDF-SHA256</td></tr>
+                <tr><td><code>lib/opela_auth.lib</code></td><td>Binary</td><td>Precompiled x64 static library (MSVC Release)</td></tr>
+                <tr><td><code>examples/example_windows.cpp</code></td><td>Example</td><td>Complete working reference client with login & heartbeat</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; margin: 18px 0 24px 0;">
+            <div style="background: rgba(255,255,255,0.02); border: 1px solid var(--border); border-radius: 12px; padding: 16px;">
+              <div style="font-weight: 700; font-size: 13.5px; color: #fff; margin-bottom: 6px;">Option A: Source Drop-In (Recommended)</div>
+              <p style="font-size: 12px; color: var(--muted); margin: 0; line-height: 1.5;">
+                Drag <code>include/</code> and <code>src/</code> directly into your Visual Studio project. Avoids all C-runtime (<code>/MT</code> vs <code>/MD</code>) linker conflicts, toolset mismatches, and works with all virtualization & obfuscation tools.
+              </p>
+            </div>
+            <div style="background: rgba(255,255,255,0.02); border: 1px solid var(--border); border-radius: 12px; padding: 16px;">
+              <div style="font-weight: 700; font-size: 13.5px; color: #fff; margin-bottom: 6px;">Option B: Link Static Library</div>
+              <p style="font-size: 12px; color: var(--muted); margin: 0; line-height: 1.5;">
+                Add <code>include/</code> to your project's Additional Include Directories, link <code>lib/opela_auth.lib</code>, and add required system libraries: <code>winhttp.lib</code>, <code>advapi32.lib</code>, <code>ole32.lib</code>, and <code>user32.lib</code>.
+              </p>
+            </div>
+          </div>
+
+          <h3>C++ Integration Example</h3>
+          <p class="sub" style="margin-bottom:8px">C++17 / C++20 native client implementation connecting to the live gateway.</p>
+          <div class="pre" data-copy>
+            <div class="pre-head"><span>main.cpp</span><button class="copy" type="button">Copy</button></div>
+            <pre>#include &lt;iostream&gt;
+#include &lt;opela/onp.hpp&gt;
+
+// Link required Windows system libraries
+#pragma comment(lib, "winhttp.lib")
+#pragma comment(lib, "advapi32.lib")
+#pragma comment(lib, "ole32.lib")
+#pragma comment(lib, "user32.lib")
+
+int main() {
+    // 1. Configure OpelaAuth Client
+    Opela::Config config;
+    config.host = L"auth.example.com";
+    config.port = INTERNET_DEFAULT_HTTPS_PORT;
+    config.path = L"/ws";
+    config.ownerId = "YOUR_OWNER_ID";
+    config.appId = "YOUR_APP_ID";
+    config.version = "1.0.0";
+
+    Opela::Client client(config);
+
+    // 2. Connect & complete zero-knowledge ONP Handshake
+    std::string err;
+    if (!client.Connect(err)) {
+        std::cerr &lt;&lt; "[-] Connection failed: " &lt;&lt; err &lt;&lt; std::endl;
+        return 1;
+    }
+    std::cout &lt;&lt; "[+] Connected to OpelaAuth Gateway!" &lt;&lt; std::endl;
+
+    // 3. Authenticate License Key
+    std::string licenseKey = "YOUR-LICENSE-KEY";
+    auto auth = client.AuthenticateKey(licenseKey);
+    if (!auth.success) {
+        std::cerr &lt;&lt; "[-] Authentication failed: " &lt;&lt; auth.errorMessage &lt;&lt; std::endl;
+        return 1;
+    }
+
+    std::cout &lt;&lt; "[+] Logged in as: " &lt;&lt; auth.username &lt;&lt; std::endl;
+    std::cout &lt;&lt; "[+] Status: " &lt;&lt; auth.status &lt;&lt; " | VIP: " &lt;&lt; (auth.isVip ? "Yes" : "No") &lt;&lt; std::endl;
+    std::cout &lt;&lt; "[+] Expires: " &lt;&lt; auth.expiresAt &lt;&lt; std::endl;
+
+    // 4. Send Periodic Heartbeat to maintain active session
+    client.Heartbeat(err);
+
+    // Run your application...
+    client.Disconnect();
+    return 0;
+}</pre>
+          </div>
+
+          <h3>Other languages</h3>
+          <div class="note danger">There are no official C#, Python or Rust clients yet. The gateway only accepts encrypted ONP frames, so sending JSON over a plain WebSocket does not work. Use the C++ SDK, or call its C ABI (<code>include/onp/onp.h</code>) from your language.</div>
+        </section>
+
+        <section class="section" id="websocket" data-search="websocket wss connect">
+          <h2>WebSocket</h2>
+          <p class="sub">Open a secure socket to the gateway. Binary frames carry ONP envelopes after upgrade.</p>
+          <div class="pre" data-copy>
+            <div class="pre-head"><span>Endpoint</span><button class="copy" type="button">Copy</button></div>
+            <pre>wss://auth.example.com/ws</pre>
+          </div>
+          <div class="grid-3" style="margin-top:16px">
+            <div class="card"><h3>WSS only</h3><p>No plain <code>ws://</code> in production clients.</p></div>
+            <div class="card"><h3>Client Header</h3><p>Send <code>X-Opela-Client: opela-loader</code> or <code>opela-client</code> on handshake upgrade.</p></div>
+            <div class="card"><h3>Reconnect</h3><p>On drop: handshake again, then License.</p></div>
+          </div>
+        </section>
+
+        <section class="section" id="onp" data-search="onp handshake syn ack ed25519">
+          <h2>ONP handshake</h2>
+          <p class="sub">Encrypted session layer on top of the WebSocket.</p>
+          <ol class="steps">
+            <li><span class="n">1</span><div>Client sends <strong>HANDSHAKE_SYN</strong> (X25519 public key + nonce).</div></li>
+            <li><span class="n">2</span><div>Server replies <strong>HANDSHAKE_ACK</strong> (server key + nonce + Ed25519 host signature).</div></li>
+            <li><span class="n">3</span><div>Client <strong>verifies</strong> the host signature against the pinned public key.</div></li>
+            <li><span class="n">4</span><div>Both sides derive AEAD keys. Further frames are encrypted (anti-replay).</div></li>
+          </ol>
+          <div class="note danger">If host signature verification fails, abort immediately. Treat it as a MITM risk.</div>
+        </section>
+
+        <section class="section" id="rpc" data-search="Init License AuthenticateKey RPC">
+          <h2>RPC methods</h2>
+          <p class="sub">After ONP is established, send encrypted <code>RPC_CALL</code> frames with JSON payloads.</p>
+
+          <div class="pre" data-copy>
+            <div class="pre-head"><span>Call shape</span><button class="copy" type="button">Copy</button></div>
+            <pre>{
+  "id": "1",
+  "method": "Init",
+  "args": { "ownerId": "...", "appId": "...", "version": "1.0.0" }
+}</pre>
+          </div>
+
+          <h3>Init</h3>
+          <p class="sub" style="margin-bottom:8px">Validate ownerId + appId before prompting for a key.</p>
+          <div class="pre" data-copy>
+            <div class="pre-head"><span>args</span><button class="copy" type="button">Copy</button></div>
+            <pre>{
+  "ownerId": "YOUR_OWNER_ID",
+  "appId": "my-app",
+  "version": "1.0.0"
+}</pre>
+          </div>
+
+          <h3>License <span class="alias">(alias AuthenticateKey)</span></h3>
+          <p class="sub" style="margin-bottom:8px">Bind the device and mint a short-lived session.</p>
+          <div class="pre" data-copy>
+            <div class="pre-head"><span>args</span><button class="copy" type="button">Copy</button></div>
+            <pre>{
+  "key": "OPELA-....",
+  "hwid": "&lt;stable-machine-hash&gt;",
+  "deviceId": "&lt;stable-device-id&gt;",
+  "ownerId": "YOUR_OWNER_ID",
+  "appId": "my-app",
+  "version": "1.0.0"
+}</pre>
+          </div>
+          <div class="grid-2" style="margin-top:12px">
+            <div class="card"><h3>Required fields</h3><p><code>key</code>, <code>hwid</code>, <code>deviceId</code>, <code>ownerId</code>, <code>appId</code> — missing identity fails closed.</p></div>
+            <div class="card"><h3>Success</h3><p>Returns <code>sessionToken</code>. One live session per key.</p></div>
+          </div>
+        </section>
+
+        <section class="section" id="heartbeat" data-search="heartbeat session ttl">
+          <h2>Heartbeat</h2>
+          <p class="sub">Call every ~20 seconds. Session TTL is 180 seconds from the last successful heartbeat.</p>
+          <div class="pre" data-copy>
+            <div class="pre-head"><span>args</span><button class="copy" type="button">Copy</button></div>
+            <pre>{
+  "sessionToken": "&lt;from License&gt;",
+  "hwid": "&lt;same as License&gt;",
+  "deviceId": "&lt;same as License&gt;"
+}</pre>
+          </div>
+          <div class="note warn">On failure: disable privileged features, reconnect, handshake, then License again. Never invent a session token.</div>
+        </section>
+
+        <section class="section" id="multidevice" data-search="multidevice devices hwid sharing keysharing quota maxDevices">
+          <h2>Multi-device licensing &amp; Key sharing detection</h2>
+          <p class="sub">Control how many discrete physical machines a single license key can activate, and automatically flag anomalous multi-location concurrent usage.</p>
+
+          <h3>Configurable device limits</h3>
+          <p class="sub" style="margin-bottom:12px">Each license key carries an integer <code>maxDevices</code> field (1 to 50, default 1). The first activation permanently binds the primary HWID; subsequent activations on different devices increment the device count up to the key's allowed maximum.</p>
+
+          <div class="grid-2" style="margin-top:12px">
+            <div class="card">
+              <h3>Enforcement logic</h3>
+              <p>If an unknown HWID authenticates with a key that has reached its maximum device capacity, the gateway rejects the handshake with <code>MAX_DEVICES_EXCEEDED</code>.</p>
+            </div>
+            <div class="card">
+              <h3>HWID reset workflows</h3>
+              <p>Administrators and developers can reset device bindings individually via the Developer Console or through the Admin API without altering the user's license expiration clock.</p>
+            </div>
+          </div>
+
+          <h3>Key-sharing &amp; simultaneous session monitoring</h3>
+          <p class="sub" style="margin-bottom:12px">When multiple distinct machines or disparate IP subnets initiate heartbeats for the same user account or key within a short time window, OpelaAuth logs a <code>suspicious_key_sharing</code> security alert and automatically dispatches a real-time webhook notification to your security channel.</p>
+        </section>
+
+        <section class="section" id="webhooks" data-search="webhooks discord events stream notifications integration">
+          <h2>Webhooks &amp; Event streams</h2>
+          <p class="sub">Subscribe multiple external endpoints (Discord Webhooks or custom HTTP REST endpoints) to real-time events with granular event filtering.</p>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Event Topic</th><th>Trigger Description</th><th>Payload Summary</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><code>key.created</code></td><td>Single or batch license generation</td><td>Product ID, count, duration, creator</td></tr>
+                <tr><td><code>key.activated</code></td><td>First redemption by end-user loader</td><td>Key string, bound HWID, client IP, username</td></tr>
+                <tr><td><code>key.revoked</code></td><td>License suspension or termination</td><td>Key string, previous status, reason</td></tr>
+                <tr><td><code>suspicious.keysharing</code></td><td>Anomalous multi-IP concurrent sessions</td><td>Key string, detected HWIDs, client IPs</td></tr>
+                <tr><td><code>login.failed</code></td><td>Brute-force lockout triggered</td><td>Target username, offending IP, lockout duration</td></tr>
+                <tr><td><code>subscriptions.compensated</code></td><td>Bulk maintenance time extension</td><td>Added hours, affected license count, target product</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3>Discord webhook integration</h3>
+          <p class="sub" style="margin-bottom:12px">Endpoints matching <code>discord.com/api/webhooks/...</code> automatically receive color-coded, rich visual embed objects formatted with timestamps and field summaries. Custom HTTP endpoints receive standard JSON envelopes.</p>
+
+          <div class="pre" data-copy>
+            <div class="pre-head"><span>Generic HTTP Webhook Payload Shape</span><button class="copy" type="button">Copy</button></div>
+            <pre>{
+  "event": "key.activated",
+  "timestamp": "2026-10-20T16:00:00.000Z",
+  "data": {
+    "key": "OPELA-A1B2-C3D4",
+    "productId": "wardogs",
+    "hwid": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "clientIp": "203.0.113.42",
+    "username": "GhostRider"
+  }
+}</pre>
+          </div>
+        </section>
+
+        <section class="section" id="blacklists" data-search="blacklists bans hwid ip deny block gateway">
+          <h2>Blacklist &amp; Ban Center</h2>
+          <p class="sub">Hardware ID and IP address denial lists enforced at the gateway RPC entry point.</p>
+
+          <div class="grid-2">
+            <div class="card">
+              <h3>Immediate gateway drops</h3>
+              <p>Blacklist checks run at token zero of every RPC call (Init, License, Heartbeat). Banned identifiers are terminated immediately with <code>Access denied. Identifier is blacklisted.</code></p>
+            </div>
+            <div class="card">
+              <h3>Session severance</h3>
+              <p>Enacting an HWID or IP ban in the console immediately severs any active WebSocket connection matching the identifier.</p>
+            </div>
+          </div>
+
+          <h3>Admin API Management</h3>
+          <div class="pre" data-copy>
+            <div class="pre-head"><span>POST /api/admin/blacklists</span><button class="copy" type="button">Copy</button></div>
+            <pre>{
+  "type": "hwid",
+  "value": "7b8e1f2a3c4d5e6f...",
+  "reason": "Memory tampering probe",
+  "notes": "Ticket #4102 audit"
+}</pre>
+          </div>
+        </section>
+
+        <section class="section" id="resellers" data-search="resellers subdealers credits balance quota batch">
+          <h2>Reseller &amp; Sub-Dealer Quotas</h2>
+          <p class="sub">Enable third-party distributors and community managers to generate licenses using a pre-allocated credit balance without granting master admin privileges.</p>
+
+          <div class="grid-2">
+            <div class="card">
+              <h3>Credit-based generation</h3>
+              <p>1 license key = 1 credit. Resellers can generate single or bulk batches as long as their balance is sufficient. Overdrawing is prevented atomically in D1.</p>
+            </div>
+            <div class="card">
+              <h3>Catalog scoping</h3>
+              <p>Resellers can be restricted to specific products (e.g. <code>["wardogs", "apex"]</code>) or given global catalog access (<code>["*"]</code>).</p>
+            </div>
+          </div>
+
+          <h3>Reseller Generation Endpoint</h3>
+          <div class="pre" data-copy>
+            <div class="pre-head"><span>POST /api/seller/generate-keys</span><button class="copy" type="button">Copy</button></div>
+            <pre>{
+  "productId": "wardogs",
+  "count": 5,
+  "durationDays": 30,
+  "prefix": "RESELLER-"
+}</pre>
+          </div>
+        </section>
+
+        <section class="section" id="freeze-compensate" data-search="freeze subscription compensation maintenance bonus time">
+          <h2>Subscription Freeze &amp; Time Compensation</h2>
+          <p class="sub">Protect your users' paid subscription time during updates, anti-tamper patches, or platform maintenance.</p>
+
+          <h3>Global maintenance freeze</h3>
+          <p class="sub" style="margin-bottom:12px">When enabled from the Keys toolbar or via API, countdown clocks pause across all active licenses. When the maintenance concludes and you unfreeze, OpelaAuth automatically computes the elapsed downtime duration and extends every active license's expiration timestamp accordingly.</p>
+
+          <h3>Bulk subscription compensation tool</h3>
+          <p class="sub" style="margin-bottom:12px">One-click bonus time credit (+X hours or days). You can target the global fleet (<code>*</code>) or a specific product catalog item. Both the license key expiration date and user entitlement records are automatically updated in an atomic transaction.</p>
+
+          <div class="pre" data-copy>
+            <div class="pre-head"><span>POST /api/admin/subscriptions/compensate</span><button class="copy" type="button">Copy</button></div>
+            <pre>{
+  "target": "wardogs",
+  "addHours": 24,
+  "reason": "Server maintenance bonus (+24h)"
+}</pre>
+          </div>
+        </section>
+
+        <section class="section" id="ratelimiting" data-search="ratelimit bruteforce protection lockout abuse security">
+          <h2>Rate Limiting &amp; Abuse Defense</h2>
+          <p class="sub">Automated edge shields protecting your licensing infrastructure against credential stuffing, brute-forcing, and RPC flooding.</p>
+
+          <div class="grid-3">
+            <div class="card">
+              <h3>RPC hard cap</h3>
+              <p>Strict limit of <strong>30 requests/minute</strong> per client IP address. Exceeding callers receive HTTP 429 <code>RATE_LIMITED</code>.</p>
+            </div>
+            <div class="card">
+              <h3>Brute-force lockout</h3>
+              <p>5 consecutive failed authentication attempts automatically lock the client IP address out for 15 minutes.</p>
+            </div>
+            <div class="card">
+              <h3>DDoS mitigation</h3>
+              <p>Cloudflare Edge network absorbs volumetric layer 3/4/7 network anomalies before reaching Worker execution.</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="section" id="config" data-search="config schema json">
+          <h2>Config schema</h2>
+          <p class="sub">Recommended client configuration object.</p>
+          <div class="pre" data-copy>
+            <div class="pre-head"><span>opela.auth.json</span><button class="copy" type="button">Copy</button></div>
+            <pre>{
+  "wsUrl": "wss://auth.example.com/ws",
+  "ownerId": "YOUR_OWNER_ID",
+  "appId": "your-product-id",
+  "version": "1.0.0",
+  "hostPublicKeyHex": "0000000000000000000000000000000000000000000000000000000000000000",
+  "heartbeatIntervalMs": 20000,
+  "heartbeatTimeoutMs": 12000
+}</pre>
+          </div>
+        </section>
+
+        <section class="section" id="errors" data-search="errors DEVICE_MISMATCH expired">
+          <h2>Errors</h2>
+          <p class="sub">RPC failures arrive as <code>{ id, error: { message } }</code>. Treat as fatal for the current session unless noted.</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Message</th><th>Meaning</th><th>Action</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><code>Unknown application</code></td><td>Bad ownerId / appId</td><td>Fix config</td></tr>
+                <tr><td><code>paused</code></td><td>Seller paused the app</td><td>Show maintenance</td></tr>
+                <tr><td><code>Invalid license key</code></td><td>Missing / typo</td><td>Re-enter key</td></tr>
+                <tr><td><code>DEVICE_MISMATCH</code></td><td>Bound to another PC</td><td>HWID reset</td></tr>
+                <tr><td><code>MAX_DEVICES_EXCEEDED</code></td><td>Key device limit reached</td><td>Upgrade quota / reset HWID</td></tr>
+                <tr><td><code>Access denied. Identifier is blacklisted.</code></td><td>HWID or IP banned by policy</td><td>Contact administrator</td></tr>
+                <tr><td><code>Subscriptions currently frozen for maintenance</code></td><td>Maintenance freeze active</td><td>Wait for maintenance unfreeze</td></tr>
+                <tr><td><code>RATE_LIMITED</code></td><td>Too many requests / brute-force lockout</td><td>Wait 15-minute cooldown</td></tr>
+                <tr><td><code>revoked</code> / <code>suspended</code></td><td>Admin action</td><td>Block app</td></tr>
+                <tr><td><code>expired</code></td><td>Time limit</td><td>Renew</td></tr>
+                <tr><td><code>Session expired</code></td><td>Missed heartbeat</td><td>Re-license</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="section" id="security" data-search="security hwid pin replay">
+          <h2>Security</h2>
+          <p class="sub">Server-enforced protections you can rely on in client design.</p>
+          <div class="grid-2">
+            <a class="card" href="#onp"><h3>Transport</h3><p>WSS + ONP AEAD. Host Ed25519 pin. Sliding-window anti-replay.</p></a>
+            <a class="card" href="#rpc"><h3>Device binding</h3><p>First License locks HWID. Later logins and heartbeats must match.</p></a>
+            <a class="card" href="#heartbeat"><h3>Sessions</h3><p>One live session per key. New login replaces others.</p></a>
+            <a class="card" href="#credentials"><h3>Scope</h3><p>Keys only work for their product. ownerId + appId checked server-side.</p></a>
+          </div>
+          <div class="note danger" style="margin-top:16px">
+            <strong>CRITICAL:</strong> Never embed admin tokens, seller passwords, or the ONP private key in distributed clients.
+          </div>
+
+          <h3 style="margin-top: 28px;">Warning: Client-Side Binary Protection &amp; Anti-Tampering</h3>
+          <p class="sub" style="margin-bottom:14px">
+            ONP provides cryptographic transport security and server-side authorization. However, protecting the application against local reverse-engineering requires proper client architecture.
+          </p>
+
+          <div style="background: rgba(239, 68, 68, 0.04); border: 1px solid rgba(239, 68, 68, 0.25); border-radius: 12px; padding: 18px; margin-bottom: 20px;">
+            <div style="font-weight: 700; color: #ef4444; font-size: 14px; margin-bottom: 6px;">
+              ⚠ The Fatal Anti-Pattern: Naive Boolean Gating
+            </div>
+            <p style="font-size: 13px; color: var(--muted); margin: 0 0 10px 0; line-height: 1.6;">
+              Never write code where core program execution simply follows a boolean check:
+            </p>
+            <pre style="margin: 0; background: rgba(0,0,0,0.5); padding: 10px 14px; border-radius: 8px; font-size: 12.5px; border: 1px solid rgba(255,255,255,0.06); color: #f87171;">// VULNERABLE TO BINARY TAMPERING:
+auto auth = client.AuthenticateKey(key);
+if (!auth.success) return 1; // Can be inverted (JZ -> JNZ or NOP) in seconds
+RunApplication();</pre>
+            <p style="font-size: 12.5px; color: var(--muted); margin: 10px 0 0 0; line-height: 1.5;">
+              In compiled machine code, that check is a single conditional jump instruction. Anyone with a disassembler can modify or remove the jump, running the application completely offline without contacting the server.
+            </p>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <h3>1. Cryptographic Data Dependency</h3>
+              <p>
+                Never let the program possess all assets locally. Store critical runtime data (memory offsets, encryption keys, or configuration tables) on the server. Deliver them dynamically inside <code>auth.raw</code> or via <code>client.CallRpc()</code> upon successful login. If authentication is skipped, the data is absent and the application crashes immediately.
+              </p>
+            </div>
+            <div class="card">
+              <h3>2. Continuous Rolling Heartbeats</h3>
+              <p>
+                Avoid letting the heartbeat merely set a boolean variable. Tie ongoing execution loops, render matrices, or memory routines to rolling keys returned in the heartbeat packet. If the heartbeat is skipped or disconnected, the active keys expire and subsequent operations fail.
+              </p>
+            </div>
+            <div class="card">
+              <h3>3. Binary Code Virtualization</h3>
+              <p>
+                Always protect compiled executables with virtualization tools (such as VMProtect or Themida). Virtualizing <code>WinMain</code>, login functions, and heartbeat threads converts standard x86 assembly into proprietary bytecode, preventing disassembly and inline instruction modifications.
+              </p>
+            </div>
+            <div class="card">
+              <h3>4. Never Embed Raw Payloads</h3>
+              <p>
+                Never embed raw executables or critical payloads in plaintext byte arrays in client memory. Stream them encrypted over the ONP WebSocket session only after the server verifies license entitlement.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section class="section" id="antitamper" data-search="antitamper denuvo shield integrity checksum breakpoints peb execution key derivation">
+          <h2>Anti-Tamper &amp; Shield Architecture</h2>
+          <p class="sub">Native C++ runtime integrity protection and server-bound cryptographic key derivation.</p>
+
+          <p>
+            OpelaAuth includes an integrated <strong>Anti-Tamper Shield</strong> (<code>include/opela/shield.hpp</code>) designed to prevent offline binary modifications (e.g. <code>0x90</code> NOPs, <code>0xEB</code> jump patches, and <code>0xCC</code> debugger breakpoints).
+          </p>
+
+          <div class="grid-2" style="margin-top: 16px;">
+            <div class="card">
+              <h3>Self-Checksumming (.text Integrity)</h3>
+              <p>Calculates a continuous 64-bit FNV-1a rolling hash across the executable's <code>.text</code> code section. Modifying any instruction byte or inserting software breakpoints immediately alters the hash.</p>
+            </div>
+            <div class="card">
+              <h3>Hardware Breakpoint Auditing</h3>
+              <p>Interrogates thread context structures (<code>GetThreadContext</code>) to verify that CPU debug registers <code>DR0</code>, <code>DR1</code>, <code>DR2</code>, <code>DR3</code>, <code>DR6</code>, and <code>DR7</code> remain clean.</p>
+            </div>
+            <div class="card">
+              <h3>Direct PEB &amp; Thread Shielding</h3>
+              <p>Directly inspects the Process Environment Block for <code>BeingDebugged</code> and <code>NtGlobalFlag</code> (<code>0x70</code> heap check). Invokes <code>NtSetInformationThread(ThreadHideFromDebugger)</code> to detach external debugger hooks.</p>
+            </div>
+            <div class="card">
+              <h3>Cryptographic Key Derivation</h3>
+              <p>Core routines remain encrypted in memory. The 256-bit decryption key is derived dynamically from the server's signed <code>grantToken</code>, <code>executionSeed</code>, and bound HWID. Bypassing authentication results in unrunnable ciphertext.</p>
+            </div>
+          </div>
+
+          <h3 style="margin-top: 24px;">Native Implementation Example</h3>
+          <p class="sub" style="margin-bottom:8px">Integrating <code>Opela::Shield</code> and Server-Bound Key Derivation into your loader:</p>
+          <div class="pre" data-copy>
+            <div class="pre-head"><span>loader.cpp</span><button class="copy" type="button">Copy</button></div>
+            <pre>#include &lt;opela/onp.hpp&gt;
+
+int main() {
+    // 1. Initialize Anti-Tamper Shield (Hides thread, records baseline hash)
+    Opela::Shield::Initialize();
+
+    // 2. Audit runtime environment
+    auto audit = Opela::Shield::RunAudit();
+    if (!audit.isClean) {
+        Opela::Shield::Poison(); // Silently poison state
+    }
+
+    Opela::Client client(config);
+    client.Connect(err);
+
+    // 3. Authenticate and request server launch authorization
+    auto auth = client.AuthenticateKey("USER-LICENSE-KEY");
+    auto grant = client.AuthorizeProduct("my_product");
+
+    if (grant.success) {
+        // 4. Derive 256-bit execution key from server entropy
+        uint8_t executionKey[32] = {0};
+        Opela::Shield::DeriveExecutionKey(grant.grantToken, grant.executionSeed, Opela::Client::GetHwid(), executionKey);
+
+        // 5. Decrypt protected memory on-demand
+        Opela::Shield::DecryptBuffer(encryptedPayload, payloadSize, executionKey);
+    }
+
+    // 6. Heartbeats automatically transmit runtime integrity telemetry
+    client.Heartbeat(err);
+    return 0;
+}</pre>
+          </div>
+        </section>
+
+        <section class="section" id="mcp" data-search="mcp model context protocol cursor claude code windsurf codex api key agent automation">
+          <h2>Model Context Protocol (MCP) &amp; Developer API</h2>
+          <p class="sub">Equip Cursor, Claude Code, Windsurf, and Codex with direct autonomous access to your developer dashboard.</p>
+
+          <p>OpelaAuth provides an official <strong>Model Context Protocol (MCP)</strong> server, allowing AI coding assistants to manage products, mint test licenses, ban abusive devices, freeze subscriptions during updates, and fetch ready-to-compile client integration snippets without leaving the IDE.</p>
+
+          <h3>1. Generate an API Key</h3>
+          <p class="sub" style="margin-bottom:12px">Create a token in the seller console under <strong>AI &amp; Automation &rarr; API Keys &amp; MCP</strong>.</p>
+          <div class="note info">
+            <strong>Token Security:</strong> API keys use the <code>opela_live_&lt;32_hex&gt;</code> format. SHA-256 hashes are securely checked server-side. The raw secret token is only displayed once upon generation.
+          </div>
+
+          <h3>2. Connect Your AI Agent</h3>
+          <p class="sub" style="margin-bottom:12px">Add the OpelaAuth MCP server configuration to your IDE or CLI agent.</p>
+
+          <div class="pre" data-copy>
+            <div class="pre-head"><span>.cursor/mcp.json or ~/.claude.json</span><button class="copy" type="button">Copy</button></div>
+            <pre>{
+  "mcpServers": {
+    "opela-auth": {
+      "command": "npx",
+      "args": ["-y", "opela-auth-mcp"],
+      "env": {
+        "OPELA_API_KEY": "opela_live_YOUR_KEY_HERE",
+        "OPELA_HOST": "https://auth.example.com"
+      }
+    }
+  }
+}</pre>
+          </div>
+
+          <p style="margin-top:12px;">Or configure via the Claude Code CLI:</p>
+          <div class="pre" data-copy>
+            <div class="pre-head"><span>Terminal (Claude Code)</span><button class="copy" type="button">Copy</button></div>
+            <pre>claude mcp add opela-auth npx -y opela-auth-mcp -e OPELA_API_KEY="opela_live_YOUR_KEY_HERE" -e OPELA_HOST="https://auth.example.com"</pre>
+          </div>
+
+          <h3>3. Available MCP Tools</h3>
+          <p class="sub" style="margin-bottom:12px">Exposed functions your AI assistant can call directly.</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Tool Name</th><th>Function</th><th>Parameters</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><code>opela_whoami</code></td><td>Verify credentials, role, and developer Owner ID</td><td>None</td></tr>
+                <tr><td><code>opela_list_products</code></td><td>List registered products, detection states, versions, and pause status</td><td>None</td></tr>
+                <tr><td><code>opela_create_product</code></td><td>Register a new product in the catalog</td><td><code>name</code>, <code>slug</code>, <code>version</code>, <code>description</code>, <code>appId</code></td></tr>
+                <tr><td><code>opela_list_keys</code></td><td>Inspect generated keys, active bindings, and expiration dates</td><td><code>productId</code> (optional)</td></tr>
+                <tr><td><code>opela_generate_keys</code></td><td>Mint batch license keys (Lifetime, 30Days, 7Days, 1Day, Custom)</td><td><code>productId</code>, <code>keyType</code>, <code>count</code>, <code>notes</code></td></tr>
+                <tr><td><code>opela_ban_device</code></td><td>Instantly drop blacklisted HWID or IP connections</td><td><code>type</code> (<code>hwid</code>/<code>ip</code>), <code>value</code>, <code>reason</code></td></tr>
+                <tr><td><code>opela_freeze_subscriptions</code></td><td>Pause or unfreeze expiration timers during server updates</td><td><code>action</code> (<code>freeze</code>/<code>unfreeze</code>), <code>notes</code></td></tr>
+                <tr><td><code>opela_get_sdk_code</code></td><td>Get pre-filled client code (C++, C#, Python, Rust)</td><td><code>language</code></td></tr>
+                <tr><td><code>opela_get_sdk_info</code></td><td>Get package download links, structure, and linker flags</td><td>None</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="section" id="ai" data-search="ai agent llm llms.txt spec">
+          <h2>For AI agents</h2>
+          <p class="sub">Machine-readable sources for coding agents.</p>
+          <div class="agent-box">
+            <div class="agent-label">Agent prompt</div>
+            <pre class="agent-prompt">Integrate OpelaAuth. Fetch https://docs.example.com/llms.txt
+and https://docs.example.com/spec.json, then implement
+WebSocket → ONP handshake → Init → License → Heartbeat(20s).
+On auth failure, disable privileged features. ONP /ws only.</pre>
+            <button class="copy agent-copy" type="button" data-copy-text>Copy</button>
+          </div>
+          <div class="grid-2" style="margin-top:16px">
+            <a class="card" href="/llms.txt"><h3>llms.txt</h3><p>Concise integration brief for agents.</p></a>
+            <a class="card" href="/spec.json"><h3>spec.json</h3><p>Structured RPC + config schema.</p></a>
+          </div>
+        </section>
+
+        <footer class="footer">
+          OpelaAuth Documentation · <a href="https://auth.example.com">auth.example.com</a> · <a href="https://docs.example.com">docs.example.com</a>
+        </footer>
+      </div>
+    </main>
+  </div>
+
+  <div id="search-modal" role="dialog" aria-modal="true" aria-label="Search docs">
+    <div class="box">
+      <input id="search-input" type="search" placeholder="Search documentation…" autocomplete="off" />
+      <div id="search-results"></div>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

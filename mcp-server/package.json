@@ -1,0 +1,39 @@
+{
+  "name": "opela-auth-mcp",
+  "version": "1.0.1",
+  "description": "Official Model Context Protocol (MCP) server for OpelaAuth developer platform",
+  "main": "dist/index.js",
+  "type": "module",
+  "bin": "./dist/index.js",
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "prepublishOnly": "npm run build"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "opela-auth",
+    "licensing",
+    "ai-agent",
+    "cursor",
+    "claude-code"
+  ],
+  "author": "Opela Team",
+  "license": "MIT",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.6.0",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.1",
+    "typescript": "^5.7.3"
+  }
+}

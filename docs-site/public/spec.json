@@ -1,0 +1,139 @@
+{
+  "name": "OpelaAuth",
+  "version": "1.0.0",
+  "docs": "https://docs.example.com/",
+  "panel": "https://auth.example.com/",
+  "transport": {
+    "type": "websocket",
+    "url": "wss://auth.example.com/ws",
+    "protocol": "ONP",
+    "encryption": "ChaCha20-Poly1305",
+    "handshake": "X25519 + Ed25519 host signature",
+    "hostPublicKeyHex": "0000000000000000000000000000000000000000000000000000000000000000",
+    "headers": {
+      "X-Opela-Client": "opela-loader"
+    }
+  },
+  "session": {
+    "ttlSeconds": 180,
+    "recommendedHeartbeatIntervalMs": 20000,
+    "recommendedRpcTimeoutMs": 12000,
+    "singleSessionPerKey": true
+  },
+  "configSchema": {
+    "type": "object",
+    "required": ["wsUrl", "ownerId", "appId", "version", "hostPublicKeyHex"],
+    "properties": {
+      "wsUrl": { "type": "string", "const": "wss://auth.example.com/ws" },
+      "ownerId": { "type": "string" },
+      "appId": { "type": "string" },
+      "version": { "type": "string" },
+      "hostPublicKeyHex": { "type": "string", "minLength": 64, "maxLength": 64 },
+      "heartbeatIntervalMs": { "type": "integer", "default": 20000 },
+      "heartbeatTimeoutMs": { "type": "integer", "default": 12000 }
+    }
+  },
+  "rpc": [
+    {
+      "method": "Init",
+      "authRequired": false,
+      "args": {
+        "ownerId": "string",
+        "appId": "string",
+        "version": "string"
+      },
+      "success": {
+        "success": true,
+        "ownerId": "string",
+        "appId": "string",
+        "name": "string",
+        "version": "string"
+      }
+    },
+    {
+      "method": "License",
+      "aliases": ["AuthenticateKey"],
+      "authRequired": false,
+      "args": {
+        "key": "string",
+        "hwid": "string",
+        "deviceId": "string",
+        "ownerId": "string",
+        "appId": "string",
+        "version": "string"
+      },
+      "success": {
+        "success": true,
+        "sessionToken": "string",
+        "token": "string",
+        "ownerId": "string",
+        "appId": "string",
+        "expiresAt": "string|null"
+      }
+    },
+    {
+      "method": "Heartbeat",
+      "authRequired": true,
+      "args": {
+        "sessionToken": "string",
+        "hwid": "string",
+        "deviceId": "string"
+      },
+      "success": {
+        "ok": true,
+        "success": true,
+        "status": "string"
+      }
+    }
+  ],
+  "sdkLanguages": ["cpp", "c"],
+  "features": {
+    "multiDevicePerKey": {
+      "supported": true,
+      "maxDevicesRange": [1, 50]
+    },
+    "maintenanceFreeze": {
+      "supported": true,
+      "automaticElapsedRestoration": true
+    },
+    "blacklistEnforcement": {
+      "supported": true,
+      "types": ["hwid", "ip"]
+    },
+    "rateLimiting": {
+      "maxRequestsPerMinute": 30,
+      "bruteForceMaxAttempts": 5,
+      "lockoutMinutes": 15
+    }
+  },
+  "webhookEvents": [
+    "key.created",
+    "key.activated",
+    "key.revoked",
+    "suspicious.keysharing",
+    "login.failed",
+    "subscriptions.compensated"
+  ],
+  "commonErrors": [
+    { "code": "UNKNOWN_APPLICATION", "message": "Unknown application" },
+    { "code": "APP_PAUSED", "message": "paused" },
+    { "code": "INVALID_KEY", "message": "Invalid license key" },
+    { "code": "DEVICE_MISMATCH", "message": "DEVICE_MISMATCH" },
+    { "code": "MAX_DEVICES_EXCEEDED", "message": "MAX_DEVICES_EXCEEDED" },
+    { "code": "BLACKLISTED", "message": "Access denied. Identifier is blacklisted." },
+    { "code": "FROZEN_MAINTENANCE", "message": "Subscriptions currently frozen for maintenance" },
+    { "code": "RATE_LIMITED", "message": "RATE_LIMITED" },
+    { "code": "REVOKED", "message": "revoked" },
+    { "code": "EXPIRED", "message": "expired" },
+    { "code": "SESSION_EXPIRED", "message": "Session expired" }
+  ],
+  "closedHttpEndpoints": [
+    { "path": "/api/products", "method": "GET", "status": 404 }
+  ],
+  "agentInstructions": [
+    "Implement ONP WebSocket client only for end-user auth.",
+    "Pin hostPublicKeyHex and abort on signature failure.",
+    "Always send hwid and deviceId on License and Heartbeat.",
+    "On auth failure, disable privileged features immediately."
+  ]
+}

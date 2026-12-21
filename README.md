@@ -1,7 +1,21 @@
 # OpelaAuth
 
-Self-hosted software licensing on Cloudflare Workers: license keys, device binding, resellers and a
-web panel. Clients talk to it over an encrypted, host-pinned WebSocket protocol (ONP).
+Software licensing on Cloudflare Workers: license keys, device binding, resellers and a web panel.
+Use our [hosted version](#hosted-version) or [deploy your own](#deploy). Clients talk to it over an encrypted, host-pinned WebSocket protocol (ONP).
+
+## Hosted version
+
+Don't want to run your own server? Use ours:
+
+1. Create an account at **[auth.opela.lol](https://auth.opela.lol)**.
+2. Create a product and copy its `ownerId` and `appId`.
+3. Download the [C++ SDK for the hosted version](https://auth.opela.lol/downloads/OpelaAuth-CPP-SDK.zip) and follow the [docs](https://auth-docs.opela.lol).
+
+Use that download, not the `sdk/` folder in this repository. Each server has its own signing key, and
+the hosted SDK is already set up for ours.
+
+The hosted version is run by the OpelaAuth team, and your products, keys and users are stored on our
+Cloudflare account. If you want full control of your data and keys, self-host it as described below.
 
 ## What's included
 
@@ -23,6 +37,7 @@ web panel. Clients talk to it over an encrypted, host-pinned WebSocket protocol 
 
 ## Deploy
 
+To self-host, you need
 You need Node.js 22.2 or newer and a domain on Cloudflare.
 
 ```bash

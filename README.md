@@ -1,40 +1,70 @@
-# OpelaAuth
+<p align="center">
+  <a href="https://auth.opela.lol"><img src=".github/assets/banner.png" alt="OpelaAuth: license keys and user access for your software" width="100%"></a>
+</p>
 
-Software licensing on Cloudflare Workers: license keys, device binding, resellers and a web panel.
-Clients talk to it over an encrypted, host-pinned WebSocket protocol (ONP).
+<p align="center">
+  <a href="https://github.com/jynxzio5/opela-auth-oss/actions/workflows/ci.yml"><img src="https://github.com/jynxzio5/opela-auth-oss/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-black" alt="MIT license"></a>
+  <img src="https://img.shields.io/badge/runs%20on-Cloudflare%20Workers-f38020?logo=cloudflare&logoColor=white" alt="Runs on Cloudflare Workers">
+  <img src="https://img.shields.io/badge/SDK-C%2B%2B17-00599c?logo=cplusplus&logoColor=white" alt="C++17 SDK">
+</p>
 
-**[Start with our hosted version](https://auth.opela.lol)** · **[Docs](https://auth-docs.opela.lol)** · [Self-host](#self-hosting)
+<p align="center">
+  <b><a href="https://auth.opela.lol">Open the panel</a></b> ·
+  <b><a href="https://auth-docs.opela.lol">Read the docs</a></b> ·
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#self-hosting">Self-host</a>
+</p>
 
-## Use our hosted version
+OpelaAuth adds license keys to your software. Create keys in a web panel, lock each one to your customer's
+device, and check it from your app over an encrypted connection. Use our hosted version, or run the whole
+platform on your own Cloudflare account.
 
-No server, no Cloudflare account, no setup. Sign up and connect your app.
+<p align="center">
+  <img src=".github/assets/panel-keys.png" alt="License keys page of the OpelaAuth panel, with demo data" width="100%">
+</p>
+
+## Features
 
 | | |
 |---|---|
-| **Panel** | **https://auth.opela.lol** |
-| **Docs** | **https://auth-docs.opela.lol** |
-| **C++ SDK** | https://auth.opela.lol/downloads/OpelaAuth-CPP-SDK.zip |
-| **Gateway** | `wss://auth.opela.lol/ws` |
+| **License keys** | Timed, custom or lifetime keys, generated one at a time or in bulk |
+| **Device locking** | Each key binds to one or more devices, and you can reset them from the panel |
+| **Subscription control** | Pause, freeze or extend subscriptions during maintenance |
+| **Resellers** | Give resellers credits and choose which products they can sell |
+| **File delivery** | Send encrypted files to licensed users, up to 1.4 MB each |
+| **Bans and webhooks** | Block devices or IP addresses, and get events in Discord |
+| **AI assistants** | Manage products and keys from Cursor, Claude Code and other MCP clients |
+| **Multi-tenant** | Every developer has separate products, keys, bans, webhooks and API keys |
 
-### 1. Create your account
+## Hosted or self-hosted?
 
-Open **[auth.opela.lol](https://auth.opela.lol)**, choose **Register**, pick a username and password, and
-click **Create Developer Account**.
+| | Hosted by us | Self-hosted |
+|---|---|---|
+| **Setup** | Create an account | Deploy to your Cloudflare account |
+| **Data and signing key** | On our servers | Under your control |
+| **Updates** | We handle them | You deploy them |
+| **Start here** | [Quick start](#quick-start) | [Self-hosting](#self-hosting) |
 
-### 2. Add your product
+## Quick start
 
-Click **Add Product** and fill in the name and version. Then open the product with **Manage** and go to
-the **SDK Integration** tab. Copy your **Owner ID** and **Product ID**.
+This uses our hosted version, so there is nothing to deploy.
 
-### 3. Generate a license key
+| Panel | Docs | C++ SDK | Gateway |
+|---|---|---|---|
+| [auth.opela.lol](https://auth.opela.lol) | [auth-docs.opela.lol](https://auth-docs.opela.lol) | [Download ZIP](https://auth.opela.lol/downloads/OpelaAuth-CPP-SDK.zip) | `wss://auth.opela.lol/ws` |
 
-Go to **Generate Keys**, choose your product and how long the key lasts, and click
-**Generate License Keys**. This is the key you give to your customer.
+**1. Create your account.** Open [auth.opela.lol](https://auth.opela.lol), choose **Register**, and click
+**Create Developer Account**.
 
-### 4. Connect your app
+**2. Add your product.** Click **Add Product** and enter its name and version. Open it with **Manage**, go to
+**SDK Integration**, and copy your **Owner ID** and **Product ID**.
 
-Download the [C++ SDK](https://auth.opela.lol/downloads/OpelaAuth-CPP-SDK.zip), unzip it, and save this as
-`main.cpp` in the same folder:
+**3. Generate a key.** Go to **Generate Keys**, choose the product and how long the key lasts, and click
+**Generate License Keys**.
+
+**4. Connect your app.** Download the [C++ SDK](https://auth.opela.lol/downloads/OpelaAuth-CPP-SDK.zip), unzip
+it, and save this as `main.cpp` in the same folder:
 
 ```cpp
 #include <chrono>
@@ -77,56 +107,74 @@ int main() {
 }
 ```
 
-Build it from an *x64 Native Tools Command Prompt for VS*:
+**5. Build and run it** from an *x64 Native Tools Command Prompt for VS*:
 
 ```bat
 cl /EHsc /std:c++17 /MD /I include main.cpp /link lib\opela_auth.lib winhttp.lib bcrypt.lib advapi32.lib ole32.lib user32.lib
+main.exe
 ```
 
-Run `main.exe` and enter your key. It locks to that PC the first time it's used. You can reset, extend
-or revoke it from the panel at any time.
+The key locks to that PC the first time it is used.
 
-### 5. Go further
+> [!IMPORTANT]
+> For the hosted version, use the SDK download above and not the `sdk/` folder in this repository. Each
+> server has its own signing key, and only the download is set up for ours.
 
-- [Multiple devices per key](https://auth-docs.opela.lol/#multidevice)
-- [Resellers](https://auth-docs.opela.lol/#resellers)
-- [Discord webhooks](https://auth-docs.opela.lol/#webhooks)
-- [Pause and compensate subscriptions](https://auth-docs.opela.lol/#freeze-compensate)
-- [Manage everything from an AI assistant](https://auth-docs.opela.lol/#mcp)
+**Next:** [multiple devices](https://auth-docs.opela.lol/#multidevice) ·
+[resellers](https://auth-docs.opela.lol/#resellers) ·
+[webhooks](https://auth-docs.opela.lol/#webhooks) ·
+[pausing subscriptions](https://auth-docs.opela.lol/#freeze-compensate) ·
+[error codes](https://auth-docs.opela.lol/#errors)
 
-Your products, keys and users are stored on our servers. If you'd rather keep them on your own,
-self-host it as described below.
+## Use it from an AI assistant
 
----
+Create an API key under **API Keys & MCP** in the panel, then add this to your MCP client:
 
-# Self-hosting
+```json
+{
+  "mcpServers": {
+    "opela-auth": {
+      "command": "npx",
+      "args": ["-y", "opela-auth-mcp"],
+      "env": {
+        "OPELA_API_KEY": "opela_live_YOUR_KEY_HERE",
+        "OPELA_HOST": "https://auth.opela.lol"
+      }
+    }
+  }
+}
+```
 
-The rest of this page is for running your own copy.
+Your assistant can then list and create products, generate keys, ban devices and freeze subscriptions. If you
+self-host, change `OPELA_HOST` to your own address.
 
-## What's included
+## How it works
 
-| Folder | Contents |
-|---|---|
-| `cloudflare/` | The Worker: panel, admin API and ONP gateway. D1 stores the data. |
-| `sdk/` | C++17 client for Windows, plus a C ABI and an iOS bridge |
-| `mcp-server/` | MCP server, so AI tools can manage products and keys |
-| `docs-site/` | Documentation site (a second Worker) |
+```mermaid
+flowchart LR
+    App["Your app + C++ SDK"] <-->|"Encrypted WebSocket"| Worker
+    Panel["Web panel"] -->|HTTPS| Worker
+    AI["AI assistant (MCP)"] -->|HTTPS| Worker
+    subgraph Cloudflare
+        Worker["OpelaAuth Worker"] --> D1[("D1: products, keys, sessions")]
+        Worker --> KV[("KV: cache, rate limits")]
+    end
+    Worker -->|Events| Discord["Discord webhooks"]
+```
 
-## Features
+1. The SDK connects and checks the server's Ed25519 signature against the key built into it, so a fake server
+   is rejected.
+2. Both sides agree on a session key with X25519 and HKDF-SHA256, and encrypt messages with ChaCha20-Poly1305.
+3. The server checks the license, its expiry and the device, then opens a session.
+4. The app sends heartbeats to keep that session alive.
 
-- Timed, custom and lifetime keys, with one or more devices per key
-- Multi-tenant: each developer has their own products, keys, bans, webhooks and API keys
-- Resellers with credits and product allowlists
-- Pause, freeze and compensate subscriptions during maintenance
-- Encrypted file delivery to licensed users (up to 1.4 MB per file)
-- Optional auto-pause when a Steam app gets a new build
+## Self-hosting
 
-## Deploy
-
-To self-host, you need Node.js 22.2 or newer and a domain on Cloudflare.
+You need Node.js 22.2 or newer and a domain on Cloudflare.
 
 ```bash
-cd cloudflare
+git clone https://github.com/jynxzio5/opela-auth-oss.git
+cd opela-auth-oss/cloudflare
 npm install
 npm run setup -- --host auth.yourdomain.com --docs docs.yourdomain.com
 ```
@@ -156,7 +204,19 @@ cd ../docs-site && npm install && npx wrangler deploy
 
 Sign in at your host with the username `admin` and the `ADMIN_PASSWORD` from `.dev.vars`.
 
-## Local development
+To connect an app to your server, follow [sdk/docs/INTEGRATION.md](sdk/docs/INTEGRATION.md). Build the Windows
+library with `sdk\build_windows.bat` from an *x64 Native Tools Command Prompt for VS*.
+
+## Development
+
+| Folder | Contents |
+|---|---|
+| [`cloudflare/`](cloudflare) | The Worker: panel, admin API and app gateway |
+| [`sdk/`](sdk) | C++17 client for Windows, plus a C ABI and an iOS bridge |
+| [`mcp-server/`](mcp-server) | MCP server for AI assistants |
+| [`docs-site/`](docs-site) | Documentation site (a second Worker) |
+
+After running setup, start a local copy and run the checks:
 
 ```bash
 cd cloudflare
@@ -165,23 +225,18 @@ npm run dev
 npm run typecheck && npm test
 ```
 
-## Connect an app
+### Known limits
 
-Create a product in the panel, then follow [sdk/docs/INTEGRATION.md](sdk/docs/INTEGRATION.md).
-There are no official C#, Python or Rust clients yet. Contributions are welcome.
-
-To build the Windows library, run `sdk\build_windows.bat` from an *x64 Native Tools Command Prompt*.
-
-## Known limits
-
-- The Windows device ID includes the OS build, username and computer name, so a major Windows update
-  can change it. Reset the key's devices from the panel when that happens.
+- C++ is the only official client. C#, Python and Rust clients are welcome as contributions.
+- The Windows device ID includes the OS build, username and computer name, so a major Windows update can change
+  it. Reset the key's devices from the panel when that happens.
 - The iOS bridge shares the tested C core, but has no automated tests of its own.
 
 ## Security
 
-See [SECURITY.md](SECURITY.md) to report a vulnerability and for deployment advice.
+Please report vulnerabilities privately, as described in [SECURITY.md](SECURITY.md). It also covers how to
+secure your own deployment.
 
-## Licence
+## License
 
 [MIT](LICENSE). Bundled libraries are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

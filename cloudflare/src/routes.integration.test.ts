@@ -236,3 +236,23 @@ test("SDK samples never fake a successful license check", async () => {
   assert.match(snippets.cpp, /AuthenticateKey/);
   for (const lang of ["csharp", "python", "rust"]) assert.match(snippets[lang], /no official/);
 });
+
+test("the weekly chart counts every event, not only the latest ones", async () => {
+  const dev = await register("dev_chart");
+  assert.equal((await call("POST", "/api/admin/products", dev.token, { id: "prod-chart", slug: "prod-chart", name: "Chart" })).status, 200);
+  const at = (daysAgo: number) => new Date(Date.now() - daysAgo * 86400_000).toISOString();
+  const insert = env.DB.prepare("INSERT INTO activity_logs (id, type, productId, status, timestamp) VALUES (?, ?, ?, 'success', ?)");
+  const rows = [
+    ...Array.from({ length: 70 }, (_, i) => insert.bind(`chart-now-${i}`, "login", "prod-chart", at(0))),
+    ...Array.from({ length: 5 }, (_, i) => insert.bind(`chart-old-${i}`, "key_activated", "prod-chart", at(4))),
+    insert.bind("chart-expired", "login", "prod-chart", at(9)),
+    insert.bind("chart-other", "file_download", "prod-b", at(4)),
+  ];
+  await env.DB.batch(rows);
+  const { chartData } = (await call("GET", "/api/admin/stats", dev.token)).body;
+  assert.equal(chartData.length, 7);
+  assert.equal(chartData[6].logins, 70);
+  assert.equal(chartData[2].activations, 5);
+  assert.equal(chartData.reduce((n: number, d: any) => n + d.downloads, 0), 0);
+  assert.equal(chartData.reduce((n: number, d: any) => n + d.logins, 0), 70);
+});

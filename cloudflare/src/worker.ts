@@ -4769,14 +4769,31 @@ async function handleFetch(
             daysMap[key] = { logins: 0, activations: 0, downloads: 0 };
           }
 
-          if (Array.isArray(recentActivities)) {
-            for (const act of recentActivities as ActivityLog[]) {
-              const dateKey = (act.timestamp || "").split("T")[0];
-              if (daysMap[dateKey]) {
-                if (act.type.includes("login")) daysMap[dateKey].logins++;
-                if (act.type.includes("key_activated")) daysMap[dateKey].activations++;
-                if (act.type.includes("download")) daysMap[dateKey].downloads++;
+          // Counted in SQL: recentActivities is capped, so it can miss most of a busy week.
+          if (env.DB && (tenantProductIds === null || tenantProductIds.length > 0)) {
+            try {
+              const params: unknown[] = [Object.keys(daysMap)[0]];
+              let dailySql = `SELECT substr(timestamp, 1, 10) AS day,
+                  SUM(type LIKE '%login%') AS logins,
+                  SUM(type LIKE '%key_activated%') AS activations,
+                  SUM(type LIKE '%download%') AS downloads
+                FROM activity_logs WHERE timestamp >= ?`;
+              if (tenantProductIds !== null) {
+                dailySql += ` AND productId IN (${tenantProductIds.map(() => "?").join(",")})`;
+                params.push(...tenantProductIds);
               }
+              const { results } = await env.DB.prepare(`${dailySql} GROUP BY day`).bind(...params)
+                .all<{ day: string; logins: number; activations: number; downloads: number }>();
+              for (const row of results || []) {
+                if (!daysMap[row.day]) continue;
+                daysMap[row.day] = {
+                  logins: Number(row.logins) || 0,
+                  activations: Number(row.activations) || 0,
+                  downloads: Number(row.downloads) || 0,
+                };
+              }
+            } catch (err) {
+              console.warn("[stats daily activity D1 error]", err);
             }
           }
 

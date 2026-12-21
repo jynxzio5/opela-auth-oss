@@ -37,8 +37,7 @@ Cloudflare account. If you want full control of your data and keys, self-host it
 
 ## Deploy
 
-To self-host, you need
-You need Node.js 22.2 or newer and a domain on Cloudflare.
+To self-host, you need Node.js 22.2 or newer and a domain on Cloudflare.
 
 ```bash
 cd cloudflare

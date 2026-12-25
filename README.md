@@ -9,6 +9,12 @@
   <img src="https://img.shields.io/badge/SDK-C%2B%2B17-00599c?logo=cplusplus&logoColor=white" alt="C++17 SDK">
 </p>
 
+<div align="center">
+
+[![M8ven Score](https://m8ven.ai/badge/mcp/jynxzio5-opela-auth-oss-yq4ppt?v=2a12b435d45c2bd0f385c4ac0c030323)](https://m8ven.ai/mcp/jynxzio5-opela-auth-oss-yq4ppt?s=readme)
+
+</div>
+
 <p align="center">
   <b><a href="https://auth.opela.lol">Open the panel</a></b> ·
   <b><a href="https://auth-docs.opela.lol">Read the docs</a></b> ·
